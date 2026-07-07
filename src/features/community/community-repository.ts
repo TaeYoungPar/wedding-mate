@@ -1,4 +1,4 @@
-﻿import { getCurrentUser } from "@/features/auth/current-user";
+import { getCurrentUser } from "@/features/auth/current-user";
 import { seedCommunityComments, seedCommunityPosts, seedCommunityReports } from "@/features/community/data/mock-posts";
 import type {
   CommunityCategory,
@@ -12,7 +12,8 @@ import type {
 } from "@/types/community";
 
 const storageKey = "wedding-mate-community-v2";
-const mockDelayMs = 180;
+const readDelayMs = 0;
+const mutationDelayMs = 60;
 
 type CommunityStorage = {
   posts: CommunityPost[];
@@ -30,8 +31,12 @@ type UpdatePostInput = CreatePostInput & {
   postId: number;
 };
 
-async function wait() {
-  await new Promise((resolve) => setTimeout(resolve, mockDelayMs));
+async function wait(delayMs: number) {
+  if (delayMs <= 0) {
+    return;
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
 function createInitialState(): CommunityStorage {
@@ -125,7 +130,7 @@ function toDetail(
 export async function getCommunityPosts(
   filters: CommunityPostFilters,
 ): Promise<CommunityPostSummary[]> {
-  await wait();
+  await wait(readDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -157,7 +162,7 @@ export async function getCommunityPosts(
 }
 
 export async function getCommunityPost(postId: number): Promise<CommunityPostDetail | null> {
-  await wait();
+  await wait(readDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -167,7 +172,7 @@ export async function getCommunityPost(postId: number): Promise<CommunityPostDet
 }
 
 export async function getCommunityComments(postId: number): Promise<CommunityComment[]> {
-  await wait();
+  await wait(readDelayMs);
 
   const state = loadState();
   return state.comments
@@ -176,7 +181,7 @@ export async function getCommunityComments(postId: number): Promise<CommunityCom
 }
 
 export async function createCommunityPost(input: CreatePostInput): Promise<CommunityPostDetail> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -205,7 +210,7 @@ export async function createCommunityPost(input: CreatePostInput): Promise<Commu
 }
 
 export async function updateCommunityPost(input: UpdatePostInput): Promise<CommunityPostDetail> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -236,7 +241,7 @@ export async function updateCommunityPost(input: UpdatePostInput): Promise<Commu
 }
 
 export async function deleteCommunityPost(postId: number): Promise<void> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -258,7 +263,7 @@ export async function deleteCommunityPost(postId: number): Promise<void> {
 }
 
 export async function incrementCommunityPostView(postId: number): Promise<CommunityPostDetail | null> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -282,7 +287,7 @@ export async function incrementCommunityPostView(postId: number): Promise<Commun
 }
 
 export async function toggleCommunityPostLike(postId: number): Promise<CommunityPostDetail> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -316,7 +321,7 @@ export async function createCommunityComment({
   postId: number;
   content: string;
 }): Promise<CommunityComment> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -344,7 +349,7 @@ export async function createCommunityComment({
 }
 
 export async function deleteCommunityComment(commentId: number): Promise<CommunityComment> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -375,7 +380,7 @@ export async function createCommunityReport({
   targetId: number;
   reason: string;
 }): Promise<CommunityReport> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -398,7 +403,7 @@ export async function createCommunityReport({
 }
 
 export async function getAdminCommunityPosts(): Promise<CommunityPostDetail[]> {
-  await wait();
+  await wait(readDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -409,7 +414,7 @@ export async function getAdminCommunityPosts(): Promise<CommunityPostDetail[]> {
 }
 
 export async function getAdminCommunityReports(): Promise<CommunityReport[]> {
-  await wait();
+  await wait(readDelayMs);
 
   const state = loadState();
   return state.reports.sort(
@@ -424,7 +429,7 @@ export async function setCommunityPostHidden({
   postId: number;
   isHidden: boolean;
 }): Promise<CommunityPostDetail> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const currentUser = getCurrentUser();
   const state = loadState();
@@ -450,7 +455,7 @@ export async function setCommunityPostHidden({
 }
 
 export async function adminDeleteCommunityPost(postId: number): Promise<void> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const state = loadState();
   const post = state.posts.find((item) => item.id === postId);

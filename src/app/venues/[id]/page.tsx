@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 
 import { VenueDetail } from "@/components/venue/venue-detail";
 import { mockVenues } from "@/features/venues/data/mock-venues";
@@ -8,6 +8,12 @@ type VenueDetailPageProps = {
     id: string;
   }>;
 };
+
+export function generateStaticParams() {
+  return mockVenues.map((venue) => ({
+    id: String(venue.id),
+  }));
+}
 
 export async function generateMetadata({
   params,

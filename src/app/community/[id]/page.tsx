@@ -1,4 +1,4 @@
-﻿import type { Metadata } from "next";
+import type { Metadata } from "next";
 
 import { CommunityPostDetail } from "@/components/community/community-post-detail";
 import { seedCommunityPosts } from "@/features/community/data/mock-posts";
@@ -8,6 +8,12 @@ type CommunityPostPageProps = {
     id: string;
   }>;
 };
+
+export function generateStaticParams() {
+  return seedCommunityPosts.map((post) => ({
+    id: String(post.id),
+  }));
+}
 
 export async function generateMetadata({
   params,

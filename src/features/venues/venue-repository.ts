@@ -1,16 +1,21 @@
-﻿import { mockVenues } from "@/features/venues/data/mock-venues";
+import { mockVenues } from "@/features/venues/data/mock-venues";
 import type { Venue } from "@/types/venue";
 
 const storageKey = "wedding-mate-venues-v1";
-const mockDelayMs = 160;
+const readDelayMs = 0;
+const mutationDelayMs = 60;
 
 type VenueInput = Omit<Venue, "id" | "createdAt" | "likeCount"> & {
   id?: number;
   likeCount?: number;
 };
 
-async function wait() {
-  await new Promise((resolve) => setTimeout(resolve, mockDelayMs));
+async function wait(delayMs: number) {
+  if (delayMs <= 0) {
+    return;
+  }
+
+  await new Promise((resolve) => setTimeout(resolve, delayMs));
 }
 
 function canUseStorage() {
@@ -57,19 +62,19 @@ function nextId(venues: Venue[]) {
 }
 
 export async function getAllVenues(): Promise<Venue[]> {
-  await wait();
+  await wait(readDelayMs);
   return loadVenuesSync().sort(
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
   );
 }
 
 export async function getVenueById(venueId: number): Promise<Venue | null> {
-  await wait();
+  await wait(readDelayMs);
   return loadVenuesSync().find((venue) => venue.id === venueId) ?? null;
 }
 
 export async function createVenue(input: VenueInput): Promise<Venue> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const venues = loadVenuesSync();
   const venue: Venue = {
@@ -84,7 +89,7 @@ export async function createVenue(input: VenueInput): Promise<Venue> {
 }
 
 export async function updateVenue(venueId: number, input: VenueInput): Promise<Venue> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const venues = loadVenuesSync();
   const currentVenue = venues.find((venue) => venue.id === venueId);
@@ -106,7 +111,7 @@ export async function updateVenue(venueId: number, input: VenueInput): Promise<V
 }
 
 export async function deleteVenue(venueId: number): Promise<void> {
-  await wait();
+  await wait(mutationDelayMs);
 
   const venues = loadVenuesSync();
   const exists = venues.some((venue) => venue.id === venueId);

@@ -13,8 +13,10 @@ export function QueryProvider({ children }: QueryProviderProps) {
       new QueryClient({
         defaultOptions: {
           queries: {
+            gcTime: 1000 * 60 * 30,
             refetchOnWindowFocus: false,
-            staleTime: 1000 * 60,
+            retry: false,
+            staleTime: 1000 * 60 * 5,
           },
         },
       }),
